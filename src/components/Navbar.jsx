@@ -2,7 +2,7 @@ export default function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark fixed-top border-bottom border-secondary">
       <div className="container">
-        <a className="navbar-brand fw-bold" href="#home">TuNombre.dev</a>
+        <a className="navbar-brand fw-bold" href="#home">Antony Villalta</a>
 
         <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
           aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">

@@ -1,37 +1,84 @@
-import projects from '../data/projects'
+import React, { useState } from 'react';
+// Importa tus datos modificados
+import projects from '../data/projects'; 
 
-export default function Projects() {
-  return (
-    <section id="projects" className="py-5 bg-dark-subtle bg-opacity-10">
-      <div className="container">
-        <h2 className="fw-bold mb-4">Proyectos</h2>
-        <div className="row g-4">
-          {projects.map((p) => (
-            <div className="col-md-6 col-lg-4" key={p.title}>
-              <div className="card h-100 bg-dark border-secondary">
-                <img src={p.image} alt={p.title} className="card-img-top object-fit-cover" style={{height:'180px'}} />
-                <div className="card-body d-flex flex-column">
-                  <h5 className="card-title">{p.title}</h5>
-                  <p className="card-text text-secondary">{p.description}</p>
-                  <div className="mt-auto">
-                    <div className="d-flex flex-wrap gap-2 mb-3">
-                      {p.tags.map(t => <span key={t} className="badge text-bg-secondary">{t}</span>)}
-                    </div>
-                    <div className="d-flex gap-2">
-                      <a href={p.demo} className="btn btn-primary" target="_blank" rel="noreferrer">
-                        <i className="bi bi-box-arrow-up-right me-1"></i> Demo
-                      </a>
-                      <a href={p.repo} className="btn btn-outline-light" target="_blank" rel="noreferrer">
-                        <i className="bi bi-github me-1"></i> Repo
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
+// --- Componente Modal para mostrar detalles ---
+const ProjectModal = ({ project, onClose }) => {
+    // Si no hay proyecto seleccionado, no renderizar nada
+    if (!project) return null;
+
+    return (
+        // Fondo oscuro (backdrop) que cubre toda la pantalla
+        <div className="modal-backdrop" onClick={onClose}>
+            {/* Contenido del modal, detiene la propagación de clic para evitar que el modal se cierre al hacer clic dentro */}
+            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <button onClick={onClose} className="close-button">X</button>
+                <h2>{project.titulo}</h2>
+                <hr />
+
+                {/* 🚨 PELIGRO: Usamos dangerouslySetInnerHTML. Esto renderiza el HTML/Markdown básico 
+                   que pusimos en 'contenido'. Solo haz esto con contenido que controlas. */}
+                <div 
+                    className="project-details-body" 
+                    // El contenido debe ser un string que contenga la estructura HTML (como los 'h3' y 'ul')
+                    dangerouslySetInnerHTML={{ __html: project.contenido }} 
+                />
+
+                <p className="modal-tags">
+                    **Conceptos Clave:** {project.conceptosClave.join(', ')}
+                </p>
+                
             </div>
-          ))}
         </div>
-      </div>
-    </section>
-  )
-}
+    );
+};
+// ------------------------------------------------
+
+const Projects = () => {
+    // Estado para guardar el proyecto seleccionado, si es null, el modal está cerrado
+    const [selectedProject, setSelectedProject] = useState(null);
+
+    // Función para cerrar el modal
+    const closeModal = () => setSelectedProject(null);
+
+    return (
+        <section id="proyectos">
+            <h1>Entregables Académicos</h1>
+            <div className="projects-grid">
+                {projects.map((project) => (
+                    <div key={project.id} className="project-card">
+                        <h3>{project.titulo}</h3>
+                        
+                        {/* Muestra una vista previa de los primeros 120 caracteres del contenido */}
+                        <p className="preview-text">
+                            {project.contenido.substring(0, 120).trim()}... 
+                        </p> 
+
+                        <div className="concepts-list">
+                            {/* Muestra las primeras 3 etiquetas */}
+                            {project.conceptosClave.slice(0, 3).map(c => (
+                                <span key={c} className="concept-tag">{c}</span>
+                            ))}
+                        </div>
+                        
+                        {/* Botón que establece el proyecto en el estado para abrir el modal */}
+                        <button 
+                            className="details-button"
+                            onClick={() => setSelectedProject(project)}
+                        >
+                            Ver Análisis Completo
+                        </button>
+                    </div>
+                ))}
+            </div>
+            
+            {/* Renderiza el modal si hay un proyecto seleccionado (selectedProject no es null) */}
+            <ProjectModal 
+                project={selectedProject} 
+                onClose={closeModal} 
+            />
+        </section>
+    );
+};
+
+export default Projects;
